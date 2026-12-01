@@ -20,8 +20,6 @@ def convert(channel):
                         decimal = True
                         
 
-        #decimal = all(isinstance(i, int) for i in notes)
-
         if not decimal:
             tempoScaled = True
             break
@@ -44,9 +42,11 @@ def convert(channel):
         if type(v) == mido.Message:
 
 
-            startTime = 0
             if v.type == "note_on":
-                startTime = v.time
+                if v.time > 0: #rest
+                    restTicks = v.time
+                    song.append("r:" + str(int((v.time / file.ticks_per_beat) * lengthMult)))
+                    
 
             if v.type == "note_off":
                 song.append(noteNumIntoPitchName(v.note) + ":" + str(int((v.time / file.ticks_per_beat) * lengthMult)))
