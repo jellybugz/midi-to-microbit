@@ -7,6 +7,23 @@ notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 def noteNumIntoPitchName(num):
     return notes[num % 12] + str(num // 12 - 1)
 
+def searchChannels(pTracks):
+    tracks = {}
+
+    for track in pTracks:
+        name = None
+        channel = None
+        for msg in track:
+            if msg.type == "track_name":
+                name = msg.name
+            elif msg.type == "program_change":
+                channel = msg.channel
+
+        #print(name, channel)
+        tracks[name] = channel
+
+    return tracks
+
 templateSong = {
         "name":"",
         "tempo":0,
@@ -46,10 +63,15 @@ def convert(aFile, channel):
             lengthMult *= 2
 
 
-    tempo = 0
-    for i, v in enumerate(file.tracks[channel]):
-        if type(v) == mido.MetaMessage and v.type == "set_tempo":
-            tempo = v.tempo
+    tempo = 500000  # MIDI default (120 BPM) if the file never sets one
+    for track in file.tracks:
+        for v in track:
+            if v.is_meta and v.type == "set_tempo":
+                tempo = v.tempo
+                break
+        else:
+            continue
+        break
 
 
     song = []
@@ -85,13 +107,20 @@ print("welcome to the world's best midi to microbit converter")
 print('\nhow to use it: ')
 print('put the midi files you want to convert in the "midi" folder.')
 print("you'll then choose what channel it should use from each file.")
-print("then flash output.py to your microbit and enjoy")
+print("then flash output.py to your microbit and enjoy :)")
 
 input("\npress enter to begin. ")
-sys.stdout.write("\033[2J\033[H") 
 
-total = len(os.listdir("midi")) + 1
+
+total = len(os.listdir("midi"))
 for i, file in enumerate(os.listdir("midi")):
+    sys.stdout.write("\033[2J\033[H") 
+    tracks = searchChannels(mido.MidiFile("midi/" + file).tracks)
+
+    for k, v in tracks.items():
+        print("channel " + str(v) + ": " + k)
+    print("\n-----------------------------\n")
+
     channel = input('input which channel to use for file  "' + str(file) + '". (' + str(i + 1) + "/" + str(total) + "): ")
     convert(file, int(channel))
     
@@ -102,4 +131,5 @@ with open("template", "r")as f:
 
         with open("output.py", "w") as f:
             f.write(output)
+            print("output.py written successfully")
 
