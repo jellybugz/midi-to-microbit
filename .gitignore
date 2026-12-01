@@ -1,0 +1,4 @@
+output.py
+venv/
+midi/*
+!midi/test.mid
