@@ -1,5 +1,7 @@
 import mido
 import os
+import sys
+
 
 notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 def noteNumIntoPitchName(num):
@@ -41,7 +43,6 @@ def convert(aFile, channel):
             tempoScaled = True
             break
         else:
-            print("scaled")
             lengthMult *= 2
 
 
@@ -79,20 +80,21 @@ def convert(aFile, channel):
 
     return(song)
 
-
+sys.stdout.write("\033[2J\033[H") 
 print("welcome to the world's best midi to microbit converter")
-print('this tool converts all midi files in the "midi" folder into a single python script you can flash to your microbit')
-print("after flashing it, use the A and B buttons to select the song and press the golden logo to play it")
-print('helpful tip: when selecting a channel, type "skip" to skip the current file, or "list" to see the channels it has.')
+print('\nhow to use it: ')
+print('put the midi files you want to convert in the "midi" folder.')
+print("you'll then choose what channel it should use from each file.")
+print("then flash output.py to your microbit and enjoy")
 
-total = len(os.listdir("midi"))
+input("\npress enter to begin. ")
+sys.stdout.write("\033[2J\033[H") 
+
+total = len(os.listdir("midi")) + 1
 for i, file in enumerate(os.listdir("midi")):
     channel = input('input which channel to use for file  "' + str(file) + '". (' + str(i + 1) + "/" + str(total) + "): ")
     convert(file, int(channel))
     
-
-print(processedSongs)
-
 with open("template", "r")as f:
         template = f.read()
 
