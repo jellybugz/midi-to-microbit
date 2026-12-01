@@ -31,7 +31,7 @@ while True:
         
     if pin_logo.is_touched():
         song=songs[index]
-        music.set_tempo(bpm=song["tempo"])
+        music.set_tempo(ticks=song["ticks"], bpm=song["tempo"])
         music.play(song["notes"], wait=False)
         
     
