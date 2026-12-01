@@ -1,11 +1,20 @@
 import mido
+import os
 
 notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 def noteNumIntoPitchName(num):
     return notes[num % 12] + str(num // 12 - 1)
 
-def convert(channel):
-    file = mido.MidiFile("test.mid", clip=True)
+templateSong = {
+        "name":"",
+        "tempo":0,
+        "notes": []
+    }
+
+processedSongs = []
+
+def convert(aFile, channel):
+    file = mido.MidiFile("midi/" + aFile, clip=True)
 
     #scale tempo
     tempoScaled = False
@@ -33,10 +42,6 @@ def convert(channel):
             tempo = v.tempo
 
 
-
-    
-
-
     song = []
     for i, v in enumerate(file.tracks[channel]):
         if type(v) == mido.Message:
@@ -51,8 +56,36 @@ def convert(channel):
             if v.type == "note_off":
                 song.append(noteNumIntoPitchName(v.note) + ":" + str(int((v.time / file.ticks_per_beat) * lengthMult)))
 
-    return(song, str((60000000 / tempo) / lengthMult))
+    processed = templateSong.copy()
+    print(file)
+    processed["name"] = aFile
+    processed["notes"] = song
+    processed["tempo"] = int((60000000 / tempo) / lengthMult)
+    processedSongs.append(processed)
 
-output, tempo = (convert(0))
-print(output)
-print(tempo)
+
+
+    return(song)
+
+
+print("welcome to the world's best midi to microbit converter")
+print('this tool converts all midi files in the "midi" folder into a single python script you can flash to your microbit')
+print("after flashing it, use the A and B buttons to select the song and press the golden logo to play it")
+
+total = len(os.listdir("midi"))
+for i, file in enumerate(os.listdir("midi")):
+    channel = input('input which channel to use for file  "' + str(file) + '" (' + str(i + 1) + "/" + str(total) + "): ")
+    convert(file, int(channel))
+    
+
+#print(processedSongs)
+
+with open("template", "r")as f:
+        template = f.read()
+        #print(template)
+
+        output = template.replace("#here", str(processedSongs))
+
+        with open("output.py", "w") as f:
+            f.write(output)
+

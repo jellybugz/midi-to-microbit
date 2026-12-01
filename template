@@ -1,0 +1,37 @@
+import music
+from microbit import *
+
+songs = #here
+
+index = 0
+def incrementList(i, pIndex):
+    pIndex += i
+    if pIndex > len(songs) - 1:
+        pIndex = 0
+    if pIndex < 0:
+        pIndex = len(songs) - 1
+    return pIndex
+
+display.clear()
+song = songs[index]
+display.scroll(song["name"], wait = False)
+
+while True:
+    if button_b.was_pressed():
+        index = incrementList(1, index)
+        song=songs[index]
+        display.clear()
+        display.scroll(song["name"], wait = False)
+
+    if button_a.was_pressed():
+        index = incrementList(-1, index)
+        song = songs[index]
+        display.clear()
+        display.scroll(song["name"], wait = False)
+        
+    if pin_logo.is_touched():
+        song=songs[index]
+        music.set_tempo(bpm=song["tempo"])
+        music.play(song["notes"], wait=False)
+        
+    
