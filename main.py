@@ -8,26 +8,26 @@ def noteNumIntoPitchName(num):
     return notes[num % 12] + str(num // 12 - 1)
 
 def searchChannels(pTracks):
-    tracks = {}
-
-    for track in pTracks:
+    tracks = []
+    for i, track in enumerate(pTracks):
         name = None
         channel = None
+        noteCount = 0
         for msg in track:
             if msg.type == "track_name":
                 name = msg.name
             elif msg.type == "program_change":
                 channel = msg.channel
-
-        #print(name, channel)
-        tracks[name] = channel
-
+            elif msg.type == "note_on" and msg.velocity > 0:
+                noteCount += 1
+        tracks.append((i, name, channel, noteCount))
     return tracks
 
 templateSong = {
         "name":"",
         "tempo":0,
-        "notes": []
+        "notes": [],
+        "ticks": 0
     }
 
 processedSongs = []
@@ -63,7 +63,7 @@ def convert(aFile, channel):
             lengthMult *= 2
 
 
-    tempo = 500000  # MIDI default (120 BPM) if the file never sets one
+    tempo = 500000  
     for track in file.tracks:
         for v in track:
             if v.is_meta and v.type == "set_tempo":
@@ -113,16 +113,19 @@ input("\npress enter to begin. ")
 
 
 total = len(os.listdir("midi"))
-for i, file in enumerate(os.listdir("midi")):
+for idx, file in enumerate(os.listdir("midi")):
     sys.stdout.write("\033[2J\033[H") 
-    tracks = searchChannels(mido.MidiFile("midi/" + file).tracks)
+    tracks = searchChannels(mido.MidiFile("midi/" + file, clip = True).tracks)
 
-    for k, v in tracks.items():
-        print("channel " + str(v) + ": " + k)
+    for i, name, ch, count in tracks:
+        if count == 0:
+            continue  # skip tempo/meta-only tracks
+        tag = " (drums)" if ch == 9 else ""
+        print(f"track {i}: {name}  [midi ch {ch}, {count} notes]{tag}")
     print("\n-----------------------------\n")
 
-    channel = input('input which channel to use for file  "' + str(file) + '". (' + str(i + 1) + "/" + str(total) + "): ")
-    convert(file, int(channel))
+    choice = input(f'input which track to use for file "{file}". ({idx + 1}/{total}): ')
+    convert(file, int(choice))
     
 with open("template", "r")as f:
         template = f.read()
@@ -132,4 +135,3 @@ with open("template", "r")as f:
         with open("output.py", "w") as f:
             f.write(output)
             print("output.py written successfully")
-
