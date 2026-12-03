@@ -1,7 +1,9 @@
 a python script that converts simple midi files into a single python script you can easily flash to a v2 micro:bit
 
 this tool works best converting monophonic midi channels, using simple enough rhythms (crotchet, quaver, semiquaver etc)
+
 this tool does not work with any tuplet rhythms !!! (its being worked on i swear)
+
 polyphonic tracks technically get processed with no problem, but expect it to not sound perfect. i suggest editing any midi files you convert in a daw or https://onlinesequencer.net/ to ensure it contains only the notes you want to play
 
 how to use it:
